@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Registro Premium | SAI Cargo Express</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="icon" type="image/jpg" th:href="@{/imagenes/LOGO Cargo Expres.jpg}">
+
+    <style>
+        :root {
+            --sai-blue: #002e7d;
+            --sai-blue-light: #0046be;
+            --sai-orange: #ff6b00;
+            --sai-yellow: #ffcc00;
+            --white: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .master-container {
+            width: 100%;
+            max-width: 1100px;
+            background: var(--white);
+            border-radius: 30px;
+            display: flex;
+            box-shadow: 0 25px 50px -12px rgba(0, 46, 125, 0.25);
+            overflow: hidden;
+            min-height: 700px;
+            animation: containerShow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* --- LADO PROMO (IZQUIERDA) --- */
+        .side-promo {
+            flex: 1;
+            background: linear-gradient(45deg, var(--sai-blue), var(--sai-blue-light));
+            padding: 60px;
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .side-promo::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        .promo-header img {
+            width: 80px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .promo-body h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+
+        .promo-body h1 span {
+            color: var(--sai-yellow);
+        }
+
+        .promo-body p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 40px;
+            line-height: 1.5;
+        }
+
+        .feature-tag {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px 20px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: 0.3s;
+        }
+
+        .feature-tag:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateX(10px);
+        }
+
+        .feature-tag i {
+            font-size: 1.5rem;
+            color: var(--sai-yellow);
+        }
+
+        /* --- LADO FORMULARIO (DERECHA) --- */
+        .side-form {
+            flex: 1;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: #fff;
+        }
+
+        .back-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 30px;
+            transition: 0.3s;
+        }
+
+        .back-link:hover {
+            color: var(--sai-blue);
+            transform: translateX(-5px);
+        }
+
+        .form-header h2 {
+            font-size: 2.2rem;
+            color: var(--sai-blue);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: var(--text-muted);
+            margin-bottom: 40px;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        .input-box i:not(.password-toggle) {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            transition: 0.3s;
+        }
+
+        .input-box input, .input-box select {
+            width: 100%;
+            padding: 16px 16px 16px 50px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-main);
+            transition: 0.3s;
+            outline: none;
+        }
+
+        .input-box input:focus, .input-box select:focus {
+            border-color: var(--sai-blue);
+            box-shadow: 0 0 0 4px rgba(0, 46, 125, 0.1);
+        }
+
+        .input-box input:focus + i {
+            color: var(--sai-blue);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 18px;
+            left: auto;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .btn-register {
+            background: var(--sai-blue);
+            color: var(--white);
+            border: none;
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 10px 20px rgba(0, 46, 125, 0.2);
+        }
+
+        .btn-register:hover {
+            background: var(--sai-blue-light);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0, 46, 125, 0.3);
+        }
+
+        .login-footer {
+            margin-top: 30px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .login-footer a {
+            color: var(--sai-blue);
+            text-decoration: none;
+            margin-left: 5px;
+        }
+
+        /* Alertas */
+        .alert {
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+        .alert-error { background: #fee2e2; color: #dc2626; }
+        .alert-success { background: #dcfce7; color: #166534; }
+
+        /* Fuerza de Contraseña */
+        .strength-container {
+            margin-top: -10px;
+            padding: 0 5px;
+        }
+        .strength-meter {
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+        .strength-fill {
+            height: 100%;
+            width: 0;
+            transition: 0.4s;
+        }
+        .strength-text {
+            font-size: 11px;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        @keyframes containerShow {
+            from { opacity: 0; transform: scale(0.95) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        @media (max-width: 992px) {
+            .side-promo { display: none; }
+            .master-container { max-width: 500px; min-height: auto; }
+            .side-form { padding: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="master-container">
+        
+        <section class="side-promo">
+            <div class="promo-header">
+                <img th:src="@{'/imagenes/LOGO Cargo Expres.jpg'}" alt="Logo">
+            </div>
+            
+            <div class="promo-body">
+                <h1>Logística <br><span>Inteligente</span></h1>
+                <p>Únete a la plataforma que está redefiniendo la distribución nacional con precisión total y tecnología IA.</p>
+                
+                <div class="feature-tag">
+                    <i class="fa-solid fa-bolt"></i>
+                    <div>
+                        <div style="font-weight: 800;">Registro Instantáneo</div>
+                        <div style="font-size: 13px; opacity: 0.8;">Acceso inmediato a tu panel operativo.</div>
+                    </div>
+                </div>
+                
+                <div class="feature-tag">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <div>
+                        <div style="font-weight: 800;">Seguridad Bancaria</div>
+                        <div style="font-size: 13px; opacity: 0.8;">Tus datos y guías protegidos al 100%.</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="font-size: 13px; opacity: 0.6; font-weight: 600;">
+                © 2026 SAI Cargo Express | Business Logistics
+            </div>
+        </section>
+
+        <section class="side-form">
+            <a th:href="@{/login}" class="back-link">
+                <i class="fa-solid fa-arrow-left"></i> VOLVER AL LOGIN
+            </a>
+
+            <div class="form-header">
+                <h2>Crea tu Cuenta</h2>
+                <p>Completa tus datos para iniciar la experiencia SAI.</p>
+            </div>
+
+            <div th:if="${mensaje}" class="alert alert-success">
+                <i class="fa-solid fa-circle-check"></i> <span th:text="${mensaje}"></span>
+            </div>
+            <div th:if="${error}" class="alert alert-error">
+                <i class="fa-solid fa-circle-exclamation"></i> <span th:text="${error}"></span>
+            </div>
+
+            <form th:action="@{/registro}" th:object="${usuario}" method="post" class="form-grid" id="regForm">
+                
+                <div class="input-box">
+                    <i class="fa-solid fa-user-gear"></i>
+                    <input type="text" th:field="*{nombre}" placeholder="Nombre Completo" required
+                           pattern="^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$" 
+                           title="El nombre solo puede contener letras y espacios">
+                </div>
+
+                <div class="input-box">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input type="email" th:field="*{username}" id="emailInput" 
+                           placeholder="Correo Corporativo" required
+                           pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$"
+                           title="Ingrese un correo electrónico válido (ejemplo@dominio.com)">
+                </div>
+
+                <div class="input-box">
+                    <i class="fa-solid fa-key"></i>
+                    <input type="password" th:field="*{password}" id="passInput" placeholder="Contraseña de Seguridad" required minlength="6">
+                    <i class="fa-solid fa-eye password-toggle" onclick="togglePass('passInput', this)"></i>
+                </div>
+
+                <div class="strength-container">
+                    <div class="strength-meter">
+                        <div class="strength-fill" id="sFill"></div>
+                    </div>
+                    <div class="strength-text" id="sText">Fuerza: -</div>
+                </div>
+
+                <div class="input-box">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <select th:field="*{rol}" required>
+                        <option value="ROLE_CLIENTE">Cuenta Cliente Estándar</option>
+                        <option value="ROLE_REPARTIDOR">Solicitud de Repartidor</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-register">REGISTRARSE AHORA</button>
+            </form>
+
+            <div class="login-footer">
+                ¿Ya tienes cuenta? <a th:href="@{/login}">Inicia Sesión</a>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        function togglePass(id, el) {
+            const input = document.getElementById(id);
+            if (input.type === "password") {
+                input.type = "text";
+                el.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = "password";
+                el.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        const passInput = document.getElementById('passInput');
+        const sFill = document.getElementById('sFill');
+        const sText = document.getElementById('sText');
+
+        passInput.addEventListener('input', () => {
+            const val = passInput.value;
+            let score = 0;
+            if (val.length >= 6) score += 25;
+            if (val.length >= 10) score += 25;
+            if (/[A-Z]/.test(val)) score += 25;
+            if (/[0-9]/.test(val)) score += 25;
+
+            sFill.style.width = score + '%';
+            if (score <= 25) { sFill.style.background = '#ef4444'; sText.innerText = 'Fuerza: Débil'; sText.style.color = '#ef4444'; }
+            else if (score <= 50) { sFill.style.background = '#f59e0b'; sText.innerText = 'Fuerza: Media'; sText.style.color = '#f59e0b'; }
+            else { sFill.style.background = '#10b981'; sText.innerText = 'Fuerza: Excelente'; sText.style.color = '#10b981'; }
+        });
+    </script>
+</body>
+</html>

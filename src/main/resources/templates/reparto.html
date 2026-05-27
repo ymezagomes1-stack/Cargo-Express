@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Módulo de Reparto | SAI CARGO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="icon" type="image/jpg" th:href="@{/imagenes/LOGO Cargo Expres.jpg}">
+    
+    <style>
+        :root {
+            --gls-blue: #002e7d;
+            --gls-yellow: #ffcc00;
+            --bg-dark: #0f172a;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: #f1f5f9;
+            color: var(--text-main);
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+
+        header {
+            background: var(--gls-blue);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        header h1 { font-size: 18px; font-weight: 800; letter-spacing: 1px; }
+
+        .container { padding: 15px; }
+
+        /* --- Delivery Cards --- */
+        .delivery-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-left: 6px solid var(--warning);
+            transition: 0.3s;
+        }
+
+        .delivery-card.in-transit { border-left-color: #3b82f6; }
+
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+        .tracking-id { font-weight: 800; color: var(--gls-blue); font-size: 14px; background: #f0f4ff; padding: 4px 8px; border-radius: 6px; }
+        .status-badge { font-size: 10px; font-weight: 800; text-transform: uppercase; padding: 4px 10px; border-radius: 50px; background: #fff7ed; color: #9a3412; }
+
+        .recipient-info { margin-bottom: 15px; }
+        .recipient-name { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+        .recipient-addr { font-size: 13px; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+
+        .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .btn-action {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+        .btn-transit { background: #eff6ff; color: #1e40af; }
+        .btn-deliver { background: var(--success); color: white; grid-column: span 2; }
+
+        /* --- Signature Modal --- */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: flex-end;
+        }
+        .modal-content {
+            background: white;
+            width: 100%;
+            border-radius: 24px 24px 0 0;
+            padding: 30px 20px;
+            animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+        .modal-header { text-align: center; margin-bottom: 20px; }
+        .modal-header h2 { font-size: 20px; font-weight: 800; color: var(--gls-blue); }
+
+        #signature-pad {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            width: 100%;
+            height: 200px;
+            background: #f8fafc;
+            touch-action: none;
+        }
+
+        .modal-btns { display: flex; gap: 10px; margin-top: 20px; }
+        .m-btn { flex: 1; padding: 15px; border-radius: 12px; font-weight: 800; border: none; cursor: pointer; }
+        .m-clear { background: #f1f5f9; color: var(--text-muted); }
+        .m-confirm { background: var(--gls-blue); color: white; }
+
+        /* --- Footer Nav --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            border-top: 1px solid #e2e8f0;
+            z-index: 100;
+        }
+        .nav-item { text-align: center; color: var(--text-muted); text-decoration: none; font-size: 10px; font-weight: 700; }
+        .nav-item i { font-size: 20px; display: block; margin-bottom: 4px; }
+        .nav-item.active { color: var(--gls-blue); }
+
+        .empty-state { text-align: center; padding: 50px 20px; color: var(--text-muted); }
+        .empty-state i { font-size: 50px; margin-bottom: 20px; opacity: 0.3; }
+
+        .form-group { margin-top: 15px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: var(--text-muted); }
+        .form-group textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; resize: none; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>CENTRO DE REPARTO SAI</h1>
+    </header>
+
+    <div class="container">
+        <!-- Control Global de Ruta -->
+        <div style="background: white; border-radius: 16px; padding: 20px; margin-bottom: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 2px solid var(--gls-blue);">
+            <h3 style="font-size: 14px; font-weight: 800; color: var(--gls-blue); margin-bottom: 10px;">SEGUIMIENTO GPS GLOBAL</h3>
+            <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 15px;">Al empezar tu ruta, tu ubicación se transmitirá automáticamente a todos los clientes que esperan tu entrega.</p>
+            <button id="btnGlobalTracking" onclick="toggleGlobalTracking()" style="width: 100%; padding: 15px; border-radius: 12px; background: #10B981; color: white; border: none; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3); display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.3s;">
+                <i class="fa-solid fa-location-crosshairs"></i> <span>EMPEZAR RUTA</span>
+            </button>
+            <div id="trackingStatus" style="font-size: 11px; font-weight: 700; color: #ef4444; margin-top: 10px; display: none;">
+                <i class="fa-solid fa-satellite-dish fa-beat"></i> TRANSMITIENDO EN VIVO...
+            </div>
+        </div>
+
+        <!-- Notificaciones flash -->
+        <div th:if="${mensaje}" style="background: var(--success); color: white; padding: 15px; border-radius: 12px; margin-bottom: 15px; font-size: 13px; font-weight: 700; text-align: center;">
+            <i class="fa-solid fa-circle-check"></i> <span th:text="${mensaje}"></span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(guias)}" class="empty-state">
+            <i class="fa-solid fa-route"></i>
+            <h3>No tienes entregas pendientes</h3>
+            <p>Relájate, tu ruta está al día.</p>
+        </div>
+
+        <div th:each="guia : ${guias}" th:class="'delivery-card ' + (${guia.estado == 'En Tránsito' ? 'in-transit' : ''})">
+            <div class="card-header">
+                <span class="tracking-id" th:text="'SAI-' + ${guia.id}"></span>
+                <span class="status-badge" th:text="${guia.estado}"></span>
+            </div>
+
+            <div class="delivery-details" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; padding: 10px; background: #f8fafc; border-radius: 12px;">
+                <div class="sender-info" style="border-right: 1px solid #e2e8f0; padding-right: 10px;">
+                    <div style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">RECOGIDA</div>
+                    <div class="recipient-name" style="font-size: 13px;" th:text="${guia.remitente}"></div>
+                    <div class="recipient-addr" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                        <i class="fa-solid fa-box" style="color: var(--gls-blue);"></i>
+                        <span th:text="${guia.direccionEnvio} + ', ' + ${guia.ciudadOrigen}"></span>
+                    </div>
+                </div>
+                <div class="recipient-info" style="padding-left: 5px; margin-bottom: 0;">
+                    <div style="font-size: 10px; font-weight: 800; color: var(--text-muted); text-transform: uppercase;">ENTREGA</div>
+                    <div class="recipient-name" style="font-size: 13px;" th:text="${guia.destinatario}"></div>
+                    <div class="recipient-addr" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">
+                        <i class="fa-solid fa-location-dot" style="color: var(--success);"></i>
+                        <span th:text="${guia.direccionRecibo} + ', ' + ${guia.ciudadDestino}"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-actions">
+                <button th:if="${guia.estado != 'En Tránsito'}" class="btn-action btn-transit" th:onclick="'updateStatus(' + ${guia.id} + ', \'En Tránsito\')'">
+                    <i class="fa-solid fa-truck-ramp-box"></i> INICIAR REPARTO
+                </button>
+                <button th:if="${guia.estado == 'En Tránsito'}" class="btn-action btn-transit" style="background: #dcfce7; color: #166534;" disabled>
+                    <i class="fa-solid fa-road"></i> EN RUTA...
+                </button>
+                <button class="btn-action btn-deliver" th:onclick="'openDeliveryModal(' + ${guia.id} + ')'">
+                    <i class="fa-solid fa-signature"></i> CONFIRMAR ENTREGA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Entrega -->
+    <div id="deliveryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Confirmar Entrega</h2>
+                <p id="modalTracking" style="font-size: 13px; color: var(--text-muted);"></p>
+            </div>
+
+            <form th:action="@{/reparto/finalizar-entrega}" method="post" id="deliveryForm">
+                <input type="hidden" name="guiaId" id="guiaIdInput">
+                <input type="hidden" name="firma" id="firmaInput">
+
+                <div class="signature-container">
+                    <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 8px; color: var(--text-muted);">FIRMA DEL DESTINATARIO</label>
+                    <canvas id="signature-pad"></canvas>
+                </div>
+
+                <div class="form-group">
+                    <label>NOTAS O NOVEDADES</label>
+                    <textarea name="notas" rows="2" placeholder="Ej: Recibió en portería, casa blanca..."></textarea>
+                </div>
+
+                <div class="modal-btns">
+                    <button type="button" class="m-btn m-clear" onclick="clearSignature()">BORRAR</button>
+                    <button type="button" class="m-btn m-confirm" onclick="submitDelivery()">CONFIRMAR</button>
+                </div>
+            </form>
+            
+            <button onclick="closeModal()" style="width: 100%; background: none; border: none; color: #ef4444; font-weight: 800; margin-top: 20px; font-size: 12px;">CANCELAR OPERACIÓN</button>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a th:href="@{/menu}" class="nav-item"><i class="fa-solid fa-house"></i>Inicio</a>
+        <a th:href="@{/reparto}" class="nav-item active"><i class="fa-solid fa-truck-delivery"></i>Repartos</a>
+        <a th:href="@{/guias}" class="nav-item"><i class="fa-solid fa-list-check"></i>Inventario</a>
+        <a th:href="@{/usuario/perfil}" class="nav-item"><i class="fa-solid fa-user"></i>Perfil</a>
+    </nav>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script>
+        const modal = document.getElementById('deliveryModal');
+        const canvas = document.getElementById('signature-pad');
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+
+        // --- LÓGICA DE RASTREO GLOBAL ---
+        let stompClient = null;
+        let watchId = null;
+        let isTracking = false;
+        const btnGlobal = document.getElementById('btnGlobalTracking');
+        const statusGlobal = document.getElementById('trackingStatus');
+        
+        // Obtener el nombre de usuario de la cabecera (auth)
+        // Spring Security ya lo tiene, pero lo mandamos por seguridad
+        const currentUsername = /*[[${#authentication.name}]]*/ 'repartidor';
+
+        function toggleGlobalTracking() {
+            if (!isTracking) {
+                startGlobalTracking();
+            } else {
+                stopGlobalTracking();
+            }
+        }
+
+        function startGlobalTracking() {
+            if (!navigator.geolocation) {
+                alert("Tu dispositivo no soporta geolocalización.");
+                return;
+            }
+
+            // Conectar al WebSocket
+            const socket = new SockJS('/ws-tracking');
+            stompClient = Stomp.over(socket);
+            stompClient.debug = null;
+
+            btnGlobal.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>CONECTANDO...</span>';
+
+            stompClient.connect({}, function (frame) {
+                // Iniciar captura GPS
+                watchId = navigator.geolocation.watchPosition(
+                    (position) => {
+                        const payload = {
+                            username: currentUsername, // Se enviará el usuario logueado o null si STOMP lo saca del Principal
+                            latitud: position.coords.latitude,
+                            longitud: position.coords.longitude
+                        };
+                        stompClient.send("/app/track/driver", {}, JSON.stringify(payload));
+
+                        // Actualizar UI
+                        isTracking = true;
+                        btnGlobal.style.background = '#ef4444';
+                        btnGlobal.style.boxShadow = '0 4px 10px rgba(239, 68, 68, 0.3)';
+                        btnGlobal.innerHTML = '<i class="fa-solid fa-stop"></i> <span>FINALIZAR RUTA</span>';
+                        statusGlobal.style.display = 'block';
+                    },
+                    (error) => {
+                        alert("Por favor, permite el acceso a tu ubicación para iniciar la ruta.");
+                        stopGlobalTracking();
+                    },
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+                );
+            }, function (error) {
+                alert("Error conectando al servidor de rastreo.");
+                stopGlobalTracking();
+            });
+        }
+
+        function stopGlobalTracking() {
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+            }
+            if (stompClient !== null) {
+                stompClient.disconnect();
+                stompClient = null;
+            }
+            isTracking = false;
+            btnGlobal.style.background = '#10B981';
+            btnGlobal.style.boxShadow = '0 4px 10px rgba(16, 185, 129, 0.3)';
+            btnGlobal.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i> <span>EMPEZAR RUTA</span>';
+            statusGlobal.style.display = 'none';
+        }
+        // --- FIN LÓGICA RASTREO ---
+
+        // Ajustar canvas al tamaño real
+        function resizeCanvas() {
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            canvas.width = canvas.offsetWidth * ratio;
+            canvas.height = 200 * ratio; // Altura fija multiplicada por el ratio
+            ctx.scale(ratio, ratio);
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#002e7d';
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        setTimeout(resizeCanvas, 100);
+
+        // Eventos de dibujo
+        function startDrawing(e) {
+            drawing = true;
+            draw(e);
+        }
+        function endDrawing() { drawing = false; ctx.beginPath(); }
+        function draw(e) {
+            if (!drawing) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('touchstart', startDrawing);
+        window.addEventListener('mouseup', endDrawing);
+        window.addEventListener('touchend', endDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, { passive: false });
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function openDeliveryModal(id) {
+            document.getElementById('guiaIdInput').value = id;
+            document.getElementById('modalTracking').innerText = 'GUÍA SAI-' + id;
+            modal.style.display = 'flex';
+            resizeCanvas();
+        }
+
+        function closeModal() { modal.style.display = 'none'; clearSignature(); }
+
+        function submitDelivery() {
+            // Convertir a JPEG con calidad 0.5 para ahorrar espacio y evitar errores de red
+            const signatureData = canvas.toDataURL('image/jpeg', 0.5);
+            
+            // Validar si el canvas está vacío (heurística simple para JPEG)
+            // Un canvas vacío en JPEG 0.5 suele tener ~800-1500 caracteres
+            if(signatureData.length < 2000) {
+                alert('⚠️ Por favor, solicite la firma del destinatario antes de confirmar.');
+                return;
+            }
+
+            const btn = document.querySelector('.m-confirm');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> PROCESANDO...';
+            btn.disabled = true;
+
+            document.getElementById('firmaInput').value = signatureData;
+            document.getElementById('deliveryForm').submit();
+        }
+
+        function updateStatus(id, newStatus) {
+            const formData = new FormData();
+            formData.append('id', id);
+            formData.append('estado', newStatus);
+
+            fetch('/reparto/actualizar-estado', {
+                method: 'POST',
+                body: formData
+            }).then(res => res.text()).then(data => {
+                if(data === 'OK') {
+                    if(newStatus === 'En Tránsito') {
+                        window.location.href = '/reparto/mapa/' + id;
+                    } else {
+                        location.reload();
+                    }
+                }
+                else alert('Error al actualizar el estado.');
+            });
+        }
+    </script>
+</body>
+</html>
